@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Ravix - Painel de Precificação Avançado</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f6f9; color: #333; margin: 0; padding: 20px; }
+        .container { max-width: 1400px; margin: 0 auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        h1 { color: #1e3a8a; text-align: center; margin-bottom: 5px; }
+        h3 { text-align: center; color: #666; margin-top: 0; font-weight: 400; }
+        
+        /* Layout do Formulário */
+        .form-container { background: #eef2f7; padding: 20px; border-radius: 6px; margin-bottom: 25px; }
+        .form-row { display: flex; gap: 15px; margin-bottom: 15px; }
+        .input-box { flex: 1; display: flex; flex-direction: column; position: relative; }
+        
+        /* Tooltip (Ajuda ao posicionar o mouse) */
+        .label-wrapper { display: flex; align-items: center; gap: 5px; margin-bottom: 5px; }
+        label { font-weight: bold; font-size: 14px; }
+        .help-icon { background: #cbd5e1; color: #475569; border-radius: 50%; width: 16px; height: 16px; font-size: 11px; display: inline-flex; align-items: center; justify-content: center; cursor: help; font-weight: bold; }
+        .help-icon:hover + .tooltip-text, .tooltip-text:hover { visibility: visible; opacity: 1; }
+        .tooltip-text { visibility: hidden; width: 220px; background-color: #1e293b; color: #fff; text-align: left; border-radius: 6px; padding: 10px; position: absolute; z-index: 10; bottom: 125%; left: 0; opacity: 0; transition: opacity 0.2s; font-size: 12px; font-weight: normal; line-height: 1.4; box-shadow: 0 4px 6px rgba(0,0,0,0.15); }
+        .tooltip-text::after { content: ""; position: absolute; top: 100%; left: 15px; border-width: 5px; border-style: solid; border-color: #1e293b transparent transparent transparent; }
+
+        input { padding: 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 15px; background: #fff; }
+        .btn-container { display: flex; justify-content: flex-end; }
+        button { background: #1e3a8a; color: white; border: none; padding: 12px 30px; border-radius: 4px; cursor: pointer; font-size: 16px; font-weight: bold; }
+        button:hover { background: #1d4ed8; }
+        
+        /* Grid de Canais */
+        .grid-canais { display: grid; grid-template-columns: repeat(5, 1fr); gap: 15px; margin-top: 20px; }
+        .card { padding: 15px; border-radius: 6px; border: 1px solid #e2e8f0; background: #fff; display: flex; flex-direction: column; justify-content: space-between; }
+        .card-title { font-size: 16px; font-weight: bold; margin-bottom: 12px; padding-bottom: 5px; border-bottom: 2px solid #ddd; text-align: center; }
+        
+        /* Cores das Bordas dos Canais */
+        .meli { border-top: 5px solid #fff159; }
+        .shopee { border-top: 5px solid #ee4d2d; }
+        .amazon { border-top: 5px solid #ff9900; }
+        .shein { border-top: 5px solid #000000; }
+        .tiktok { border-top: 5px solid #ff0050; }
+        
+        .subtitulo-detalhe { font-size: 11px; color: #777; text-transform: uppercase; font-weight: bold; margin-top: 5px; margin-bottom: 5px; border-bottom: 1px dashed #ddd; }
+        .metric { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 13px; }
+        .metric span { font-weight: bold; }
+        .total-row { border-top: 1px solid #ccc; padding-top: 4px; margin-top: 4px; color: #444; }
+        .resultado-row { border-top: 1.5px solid #1e3a8a; padding-top: 6px; margin-top: 6px; font-size: 14px; font-weight: bold; }
+        
+        .alerta { padding: 8px; border-radius: 4px; font-weight: bold; margin-top: 12px; font-size: 12px; text-align: center; min-height: 32px; display: flex; align-items: center; justify-content: center; }
+        .lucro { background-color: #d1fae5; color: #065f46; }
+        .alerta-aviso { background-color: #fef3c7; color: #92400e; }
+        .prejuizo { background-color: #fee2e2; color: #991b1b; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Ravix</h1>
+    <h3>Painel de Precificação Inteligente de Canais</h3>
+    
+    <div class="form-container">
+        <!-- Linha 1: Dados Principais -->
+        <div class="form-row">
+            <div class="input-box">
+                <div class="label-wrapper">
+                    <label>Nome do Produto</label>
+                    <span class="help-icon">?</span>
+                    <span class="tooltip-text"><b>Opcional.</b> Apenas para identificação do item no relatório.</span>
+                </div>
+                <input type="text" id="produto" value="Smartwatch Iwo">
+            </div>
+            <div class="input-box">
+                <div class="label-wrapper">
+                    <label>Custo Fornecedor (R$)</label>
+                    <span class="help-icon">?</span>
+                    <span class="tooltip-text"><b>Obrigatório.</b> Preço pago ao fornecedor por unidade do produto, sem impostos da venda.</span>
+                </div>
+                <input type="number" id="custo" value="68.90" step="0.01">
+            </div>
+            <div class="input-box">
+                <div class="label-wrapper">
+                    <label>Preço de Venda Pretendido (R$)</label>
+                    <span class="help-icon">?</span>
+                    <span class="tooltip-text"><b>Obrigatório.</b> Preço final que o cliente pagará no anúncio do marketplace.</span>
+                </div>
+                <input type="number" id="venda" value="110.00" step="0.01">
+            </div>
+        </div>
+
+        <!-- Linha 2: Custos Operacionais e Variáveis -->
+        <div class="form-row">
+            <div class="input-box">
+                <div class="label-wrapper">
+                    <label>Custo Embalagem/Etiquetas (R$)</label>
+                    <span class="help-icon">?</span>
+                    <span class="tooltip-text"><b>Obrigatório.</b> Soma dos custos de saco de envio, plástico bolha, fita e papel da etiqueta.</span>
+                </div>
+                <input type="number" id="embalagem" value="1.50" step="0.01">
+            </div>
+            <div class="input-box">
+                <div class="label-wrapper">
+                    <label>Custo Ads (R$)</label>
+                    <span class="help-icon">?</span>
+                    <span class="tooltip-text"><b>Opcional.</b> Investimento estimado em tráfego pago (patrocinado) por unidade vendida. Deixe 0 se não usar.</span>
+                </div>
+                <input type="number" id="ads" value="0.00" step="0.01">
+            </div>
+            <div class="input-box">
+                <div class="label-wrapper">
+                    <label>Comissão Afiliados (%)</label>
+                    <span class="help-icon">?</span>
+                    <span class="tooltip-text"><b>Opcional.</b> Porcentagem destinada a criadores ou parceiros que trazem vendas. Deixe 0 se não usar.</span>
+                </div>
+                <input type="number" id="afiliados" value="0.00" step="0.1">
+            </div>
+            <div class="input-box">
+                <div class="label-wrapper">
+                    <label>Gerenciamento (%)</label>
+                    <span class="help-icon">?</span>
+                    <span class="tooltip-text"><b>Opcional.</b> Porcentagem de custo para assessoria externa ou agência sobre as vendas. Deixe 0 se não usar.</span>
+                </div>
+                <input type="number" id="gerenciamento" value="0.00" step="0.1">
+            </div>
+        </div>
+
+        <div class="btn-container">
+            <button onclick="calcularPrecificacao()">Simular Multicanal</button>
+        </div>
+    </div>
+
+    <div class="grid-canais">
+        <!-- MERCADO LIVRE -->
+        <div class="card meli">
+            <div>
+                <div class="card-title">Mercado Livre</div>
+                <div class="subtitulo-detalhe">Detalhamento de Custos</div>
+                <div class="metric">Taxa Plataforma (11.5%): <span id="ml-taxa-plat">-</span></div>
+                <div class="metric">Taxa Fixa por Item: <span id="ml-taxa-fixa">-</span></div>
+                <div class="metric">Frete / Coleta: <span id="ml-frete">-</span></div>
+                <div class="metric">Comissão Afiliados: <span id="ml-afiliados">-</span></div>
+                <div class="metric">Gerenciamento: <span id="ml-gerenciamento">-</span></div>
+                <div class="metric">Impostos (4%): <span id="ml-imposto">-</span></div>
+                <div class="metric total-row">Custos Totais: <span id="ml-custo-total">-</span></div>
+                
+                <div class="subtitulo-detalhe">Resultados Esperados</div>
+                <div class="metric resultado-row">Lucro Líquido: <span id="ml-lucro">-</span></div>
+                <div class="metric">Margem Real: <span id="ml-margem">-</span></div>
+                <div class="metric">Preço Mínimo (15%): <span id="ml-min">-</span></div>
+            </div>
+            <div id="ml-alerta" class="alerta"></div>
+        </div>
+
+        <!-- SHOPEE -->
+        <div class="card shopee">
+            <div>
+                <div class="card-title">Shopee</div>
+                <div class="subtitulo-detalhe">Detalhamento de Custos</div>
+                <div class="metric">Taxa Plataforma (14%): <span id="shp-taxa-plat">-</span></div>
+                <div class="metric">Taxa Fixa por Item: <span id="shp-taxa-fixa">-</span></div>
+                <div class="metric">Frete / Coleta: <span>R$ 0.00</span></div>
+                <div class="metric">Comissão Afiliados: <span id="shp-afiliados">-</span></div>
+                <div class="metric">Gerenciamento: <span id="shp-gerenciamento">-</span></div>
+                <div class="metric">Impostos (4%): <span id="shp-imposto">-</span></div>
+                <div class="metric total-row">Custos Totais: <span id="shp-custo-total">-</span></div>
+                
+                <div class="subtitulo-detalhe">Resultados Esperados</div>
+                <div class="metric resultado-row">Lucro Líquido: <span id="shp-lucro">-</span></div>
+                <div class="metric">Margem Real: <span id="shp-margem">-</span></div>
+                <div class="metric">Preço Mínimo (15%): <span id="shp-min">-</span></div>
+            </div>
+            <div id="shp-alerta" class="alerta"></div>
+        </div>
+
+        <!-- AMAZON -->
+        <div class="card amazon">
+            <div>
+                <div class="card-title">Amazon</div>
+                <div class="subtitulo-detalhe">Detalhamento de Custos</div>
+                <div class="metric">Taxa Plataforma (10%): <span id="amz-taxa-plat">-</span></div>
+                <div class="metric">Taxa Fixa por Item: <span>R$ 0.00</span></div>
+                <div class="metric">Frete / Coleta: <span>R$ 0.00</span></div>
+                <div class="metric">Comissão Afiliados: <span id="amz-afiliados">-</span></div>
+                <div class="metric">Gerenciamento: <span id="amz-gerenciamento">-</span></div>
+                <div class="metric">Impostos (4%): <span id="amz-imposto">-</span></div>
+                <div class="metric total-row">Custos Totais: <span id="amz-custo-total">-</span></div>
+                
+                <div class="subtitulo-detalhe">Resultados Esperados</div>
+                <div class="metric resultado-row">Lucro Líquido: <span id="amz-lucro">-</span></div>
+                <div class="metric">Margem Real: <span id="amz-margem">-</span></div>
+                <div class="metric">Preço Mínimo (15%): <span id="amz-min">-</span></div>
+            </div>
+            <div id="amz-alerta" class="alerta"></div>
+        </div>
+
+        <!-- SHEIN -->
+        <div class="card shein">
+            <div>
+                <div class="card-title">Shein</div>
+                <div class="subtitulo-detalhe">Detalhamento de Custos</div>
+                <div class="metric">Taxa Plataforma (16%): <span id="shn-taxa-plat">-</span></div>
+                <div class="metric">Taxa Fixa por Item: <span>R$ 0.00</span></div>
+                <div class="metric">Frete / Coleta: <span>R$ 0.00</span></div>
+                <div class="metric">Comissão Afiliados: <span id="shn-afiliados">-</span></div>
+                <div class="metric">Gerenciamento: <span id="shn-gerenciamento">-</span></div>
+                <div class="metric">Impostos (4%): <span id="shn-imposto">-</span></div>
+                <div class="metric total-row">Custos Totais: <span id="shn-custo-total">-</span></div>
+                
+                <div class="subtitulo-detalhe">Resultados Esperados</div>
+                <div class="metric resultado-row">Lucro Líquido: <span id="shn-lucro">-</span></div>
+                <div class="metric">Margem Real: <span id="shn-margem">-</span></div>
+                <div class="metric">Preço Mínimo (15%): <span id="shn-min">-</span></div>
+            </div>
+            <div id="shn-alerta" class="alerta"></div>
+        </div>
+
+        <!-- TIKTOK SHOP -->
+        <div class="card tiktok">
+            <div>
+                <div class="card-title">TikTok Shop</div>
+                <div class="subtitulo-detalhe">Detalhamento de Custos</div>
+                <div class="metric">Taxa Plataforma (12%): <span id="ttk-taxa-plat">-</span></div>
+                <div class="metric">Taxa Fixa por Item: <span id="ttk-taxa-fixa">-</span></div>
+                <div class="metric">Frete / Coleta: <span>R$ 0.00</span></div>
+                <div class="metric">Comissão Afiliados: <span id="ttk-afiliados">-</span></div>
+                <div class="metric">Gerenciamento: <span id="ttk-gerenciamento">-</span></div>
+                <div class="metric">Impostos (4%): <span id="ttk-imposto">-</span></div>
+                <div class="metric total-row">Custos Totais: <span id="ttk-custo-total">-</span></div>
+                
+                <div class="subtitulo-detalhe">Resultados Esperados</div>
+                <div class="metric resultado-row">Lucro Líquido: <span id="ttk-lucro">-</span></div>
+                <div class="metric">Margem Real: <span id="ttk-margem">-</span></div>
+                <div class="metric">Preço Mínimo (15%): <span id="ttk-min">-</span></div>
+            </div>
+            <div id="ttk-alerta" class="alerta"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+function calcularPrecificacao() {
+    // Captura dos valores inseridos pelo usuário na tela
+    let custo = parseFloat(document.getElementById('custo').value) || 0;
+    let venda = parseFloat(document.getElementById('venda').value) || 0;
+    let embalagem = parseFloat(document.getElementById('embalagem').value) || 0;
+    let ads = parseFloat(document.getElementById('ads').value) || 0;
+    
+    // Convertendo porcentagens para decimal
+    let pAfiliados = (parseFloat(document.getElementById('afiliados').value) || 0) / 100;
+    let pGerenciamento = (parseFloat(document.getElementById('gerenciamento').value) || 0) / 100;
+    
+    let imposto = venda * 0.04; // 4% Simples Nacional fixo da Ravix
+
+    // Valores em dinheiro dos campos variáveis calculados sobre a venda
+    let vAfiliados = venda * pAfiliados;
+    let vGerenciamento = venda * pGerenciamento;
+
+    // --- 1. MERCADO LIVRE ---
+    let tPlatML = venda * 0.115;
+    let tFixaML = 0;
+    if (venda < 79) {
+        if (venda <= 12.5) tFixaML = venda * 0.5;
+        else if (venda <= 29) tFixaML = 6.25;
+        else if (venda <= 50) tFixaML = 6.50;
+        else tFixaML = 6.75;
+    }
+    let freteML = venda >= 79 ? 19.00 : 0;
+    let custosTotaisML = custo + tPlatML + tFixaML + freteML + imposto + embalagem + ads + vAfiliados + vGerenciamento;
+    let lucroML = venda - custosTotaisML;
+    let margemML = venda > 0 ? (lucroML / venda) * 100 : 0;
+    let minML = (custo + embalagem + ads + 19) / (1 - 0.115 - 0.04 - pAfiliados - pGerenciamento - 0.15);
+
+    document.getElementById('ml-taxa-plat').innerText = "R$ " + tPlatML.toFixed(2);
+    document.getElementById('ml-taxa-fixa').innerText = "R$ " + tFixaML.toFixed(2);
+    document.getElementById('ml-frete').innerText = "R$ " + freteML.toFixed(2);
+    document.getElementById('ml-afiliados').innerText = "R$ " + vAfiliados.toFixed(2);
+    document.getElementById('ml-gerenciamento').innerText = "R$ " + vGerenciamento.toFixed(2);
+    document.getElementById('ml-imposto').innerText = "R$ " + imposto.toFixed(2);
+    document.getElementById('ml-custo-total').innerText = "R$ " + custosTotaisML.toFixed(2);
+    renderizarCanal('ml', lucroML, margemML, minML, venda >= 79 ? "⚠️ Frete obrigatório ativo acima de R$79" : "🟢 Margem controlada");
+
+    // --- 2. SHOPEE ---
+    let tPlatSHP = venda * 0.14; 
+    let tFixaSHP = 0;
+    if (venda <= 7.99) tFixaSHP = venda * 0.5;
+    else if (venda <= 79.99) tFixaSHP = 4.00;
+    else if (venda <= 99.99) tFixaSHP = 16.00;
+    else if (venda <= 199.99) tFixaSHP = 20.00; 
+    else tFixaSHP = 26.00;
+    
+    let custosTotaisSHP = custo + tPlatSHP + tFixaSHP + imposto + embalagem + ads + vAfiliados + vGerenciamento; 
+    let lucroSHP = venda - custosTotaisSHP; 
+    let margemSHP = venda > 0 ? (lucroSHP / venda) * 100 : 0; 
+    let minSHP = (custo + embalagem + ads + 20) / (1 - 0.14 - 0.04 - pAfiliados - pGerenciamento - 0.15);
+
+    document.getElementById('shp-taxa-plat').innerText = "R$ " + tPlatSHP.toFixed(2); 
+    document.getElementById('shp-taxa-fixa').innerText = "R$ " + tFixaSHP.toFixed(2); 
+    document.getElementById('shp-afiliados').innerText = "R$ " + vAfiliados.toFixed(2);
+    document.getElementById('shp-gerenciamento').innerText = "R$ " + vGerenciamento.toFixed(2);
+    document.getElementById('shp-imposto').innerText = "R$ " + imposto.toFixed(2); 
+    document.getElementById('shp-custo-total').innerText = "R$ " + custosTotaisSHP.toFixed(2); 
+    renderizarCanal('shp', lucroSHP, margemSHP, minSHP, "Cuidado com o pulo das faixas fixas");
+
+    // --- 3. AMAZON ---
+    let tPlatAMZ = venda * 0.10;
+    let custosTotaisAMZ = custo + tPlatAMZ + imposto + embalagem + ads + vAfiliados + vGerenciamento;
+    let lucroAMZ = venda - custosTotaisAMZ;
+    let margemAMZ = venda > 0 ? (lucroAMZ / venda) * 100 : 0;
+    let minAMZ = (custo + embalagem + ads) / (1 - 0.10 - 0.04 - pAfiliados - pGerenciamento - 0.15);
+
+    document.getElementById('amz-taxa-plat').innerText = "R$ " + tPlatAMZ.toFixed(2);
+    document.getElementById('amz-afiliados').innerText = "R$ " + vAfiliados.toFixed(2);
+    document.getElementById('amz-gerenciamento').innerText = "R$ " + vGerenciamento.toFixed(2);
+    document.getElementById('amz-imposto').innerText = "R$ " + imposto.toFixed(2);
+    document.getElementById('amz-custo-total').innerText = "R$ " + custosTotaisAMZ.toFixed(2);
+    renderizarCanal('amz', lucroAMZ, margemAMZ, minAMZ, "🟢 Excelente margem operacional");
+
+    // --- 4. SHEIN ---
+    let tPlatSHN = venda * 0.16;
+    let custosTotaisSHN = custo + tPlatSHN + imposto + embalagem + ads + vAfiliados + vGerenciamento;
+    let lucroSHN = venda - custosTotaisSHN;
+    let margemSHN = venda > 0 ? (lucroSHN / venda) * 100 : 0;
+    let minSHN = (custo + embalagem + ads) / (1 - 0.16 - 0.04 - pAfiliados - pGerenciamento - 0.15);
+
+    document.getElementById('shn-taxa-plat').innerText = "R$ " + tPlatSHN.toFixed(2);
+    document.getElementById('shn-afiliados').innerText = "R$ " + vAfiliados.toFixed(2);
+    document.getElementById('shn-gerenciamento').innerText = "R$ " + vGerenciamento.toFixed(2);
+    document.getElementById('shn-imposto').innerText = "R$ " + imposto.toFixed(2);
+    document.getElementById('shn-custo-total').innerText = "R$ " + custosTotaisSHN.toFixed(2);
+    renderizarCanal('shn', lucroSHN, margemSHN, minSHN, "🟢 Livre de taxas fixas por item");
+
+    // --- 5. TIKTOK SHOP ---
+    let tPlatTTK = venda * 0.12; 
+    let tFixaTTK = 4.00; 
+    let custosTotaisTTK = custo + tPlatTTK + tFixaTTK + imposto + embalagem + ads + vAfiliados + vGerenciamento; 
+    let lucroTTK = venda - custosTotaisTTK; 
+    let margemTTK = venda > 0 ? (lucroTTK / venda) * 100 : 0; 
+    let minTTK = (custo + embalagem + ads + 4.00) / (1 - 0.12 - 0.04 - pAfiliados - pGerenciamento - 0.15);
+
+    document.getElementById('ttk-taxa-plat').innerText = "R$ " + tPlatTTK.toFixed(2); 
+    document.getElementById('ttk-taxa-fixa').innerText = "R$ " + tFixaTTK.toFixed(2); 
+    document.getElementById('ttk-afiliados').innerText = "R$ " + vAfiliados.toFixed(2);
+    document.getElementById('ttk-gerenciamento').innerText = "R$ " + vGerenciamento.toFixed(2);
+    document.getElementById('ttk-imposto').innerText = "R$ " + imposto.toFixed(2); 
+    document.getElementById('ttk-custo-total').innerText = "R$ " + custosTotaisTTK.toFixed(2); 
+    renderizarCanal('ttk', lucroTTK, margemTTK, minTTK, "Canal em alta tração");
+}
+
+function renderizarCanal(id, lucro, margem, min, msgPadrao) {
+    document.getElementById(`${id}-lucro`).innerText = "R$ " + lucro.toFixed(2);
+    document.getElementById(`${id}-margem`).innerText = margem.toFixed(2) + "%";
+    document.getElementById(`${id}-min`).innerText = "R$ " + (min > 0 ? min.toFixed(2) : "0.00");
+    
+    let alertaDiv = document.getElementById(`${id}-alerta`);
+    alertaDiv.className = "alerta";
+    
+    if (lucro < 0) {
+        alertaDiv.innerText = "❌ PREJUÍZO CRÍTICO!";
+        alertaDiv.classList.add("prejuizo");
+    } else if (margem < 12) {
+        alertaDiv.innerText = margem < 6 ? "⚠️ MARGEM MUITO BAIXA!" : msgPadrao;
+        alertaDiv.classList.add("alerta-aviso");
+    } else {
+        alertaDiv.innerText = "🟢 MARGEM SAUDÁVEL";
+        alertaDiv.classList.add("lucro");
+    }
+}
+
+// Executa automaticamente na primeira abertura
+calcularPrecificacao();
+</script>
+</body>
+</html>
